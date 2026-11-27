@@ -1,0 +1,4 @@
+# Dependências do agente (separadas das da API: só são necessárias para rodar
+# o agente, não para a API nem para os testes).
+openai-agents==0.24.0
+requests==2.32.3

@@ -6,3 +6,5 @@ python-multipart==0.0.32
 pydantic==2.13.4
 sqlmodel==0.0.34
 slowapi==0.1.10
+scikit-learn==1.9.1
+joblib==1.6.0
