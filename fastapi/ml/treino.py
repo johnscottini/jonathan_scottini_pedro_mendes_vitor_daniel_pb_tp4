@@ -1,6 +1,6 @@
 """Treino e avaliação do classificador de intenção (TP4).
 
-Pipeline da tarefa 1 do TP4: TF-IDF + Regressão Logística, com busca de
+Pipeline da tarefa 1 do TP4: CountVectorizer + Regressão Logística, com busca de
 hiperparâmetros por `GridSearchCV`. Avalia com matriz de confusão, precision,
 recall e F1 por classe e ROC-AUC, e compara com uma baseline de classe mais
 frequente. Salva o pipeline treinado em `modelo_intent.joblib`.
@@ -24,7 +24,7 @@ from pathlib import Path
 import joblib
 import pandas as pd
 from sklearn.dummy import DummyClassifier
-from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.feature_extraction.text import CountVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
     classification_report,
@@ -53,20 +53,20 @@ def carregar_dados() -> tuple[pd.Series, pd.Series]:
 
 
 def construir_busca() -> GridSearchCV:
-    """Pipeline TF-IDF + LogReg e a grade de hiperparâmetros.
+    """Pipeline CountVectorizer + LogReg e a grade de hiperparâmetros.
 
     Dois parâmetros, três valores cada (requisito do enunciado):
-      - `tfidf__min_df`: descarta termos muito raros (1, 2, 5);
+      - `count__min_df`: descarta termos muito raros (1, 2, 5);
       - `clf__C`: regularização da Regressão Logística (0.1, 1, 10).
     """
     pipeline = Pipeline(
         [
-            ("tfidf", TfidfVectorizer(stop_words="english")),
+            ("count", CountVectorizer(stop_words="english")),
             ("clf", LogisticRegression(max_iter=2000)),
         ]
     )
     grade = {
-        "tfidf__min_df": [1, 2, 5],
+        "count__min_df": [1, 2, 5],
         "clf__C": [0.1, 1, 10],
     }
     return GridSearchCV(
