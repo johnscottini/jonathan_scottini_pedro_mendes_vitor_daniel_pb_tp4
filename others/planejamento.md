@@ -39,8 +39,9 @@ A API roda localmente e é publicada pelo Cloudflare Tunnel
 
 | Item | Valor |
 |---|---|
-| URL da API (alvo autorizado) | https://guest-pepper-very-hopkins.trycloudflare.com |
-| Documentação | https://guest-pepper-very-hopkins.trycloudflare.com/docs |
-| Escopo | `/auth/token`, `/predict`, `/predictions`, `/predictions/{id}`, `/tickets`, `/tickets/{id}`, `/health`, `/docs` |
+| URL da API (alvo autorizado) | https://ranked-county-worthy-protein.trycloudflare.com |
+| Documentação | https://ranked-county-worthy-protein.trycloudflare.com/docs |
+| Escopo | `/auth/token`, `/predict`, `/classify`, `/predictions`, `/predictions/{id}`, `/tickets`, `/tickets/{id}`, `/health`, `/docs` |
 | Fora do escopo | Outros serviços da máquina e ataques de negação de serviço volumétricos |
-| Contas de teste | `alice`, `bob` e `admin` (senhas no README) |
+| Contas de teste | `alice` (comum), `bob` (comum) e `admin` (privilegiada); senhas no README |
+| Observações | URL temporária (muda se o túnel reiniciar); login limitado a 10 tentativas/min por IP; `GET /predictions` filtra por dono, então não há função exclusiva de admin (BFLA = N.A.) |
