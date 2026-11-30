@@ -26,17 +26,21 @@ Variáveis de ambiente opcionais: `API_URL` (padrão `http://localhost:8000`),
 
 ## Demonstração de conversa (3 turnos)
 
-Cole aqui a saída de `python fastapi/agente/agente.py` (os três turnos, com a
-intenção que a ferramenta devolveu em cada um):
+Saída de `python fastapi/agente/agente.py` (modelo `openai/gpt-oss-20b` na Groq,
+agente autenticado como usuário de teste e classificação via `POST /classify`):
 
 ```
 --- Turno 1 ---
-Usuário: ...
-Agente:  ...
+Usuário: Olá, preciso de ajuda com a minha conta.
+Agente:  Entendi que sua intenção é entrar em contato com um agente humano. Se precisar de ajuda adicional, estou à disposição.
+
 --- Turno 2 ---
-...
+Usuário: Na verdade, quero cancelar o meu pedido.
+Agente:  Entendi que sua intenção é cancelar o seu pedido. Se precisar de mais alguma informação ou ajuda, estou à disposição.
+
 --- Turno 3 ---
-...
+Usuário: E como faço para pedir o reembolso depois?
+Agente:  Entendi que sua intenção é pedir o reembolso. Se precisar de orientação sobre o processo, basta me informar que estou aqui para ajudar.
 ```
 
 ## Observações
