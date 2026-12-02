@@ -6,3 +6,6 @@ __pycache__/
 .DS_Store
 *.db
 !fastapi/database.db
+
+# Rascunho de trabalho do pentest — não é entrega (o laudo oficial é o PDF)
+pentest/log_parcial.md
