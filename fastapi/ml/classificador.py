@@ -1,6 +1,6 @@
 """Carrega o classificador de intenção treinado e faz a previsão.
 
-O modelo (`modelo_intent.joblib`) é um `Pipeline` TF-IDF + Regressão Logística
+O modelo (`modelo_intent.joblib`) é um `Pipeline` CountVectorizer + Regressão Logística
 serializado por `treino.py`. É carregado uma única vez, na primeira chamada
 (lazy load), e reaproveitado — carregar do disco é a parte lenta, então não se
 repete a cada requisição.

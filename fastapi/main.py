@@ -46,7 +46,7 @@ app = FastAPI(
         {"name": "health", "description": "Monitoramento — rota pública."},
         {"name": "auth", "description": "Login e emissão do token JWT (limitado a 10 tentativas/min por IP)."},
         {"name": "predict", "description": "Predição de intenção do texto do ticket e consulta às predições do próprio usuário — requer token."},
-        {"name": "classify", "description": "Classificação de intenção pelo modelo de ML treinado (TF-IDF + Regressão Logística) — requer token."},
+        {"name": "classify", "description": "Classificação de intenção pelo modelo de ML treinado (CountVectorizer + Regressão Logística) — requer token."},
         {"name": "tickets", "description": "Tickets do usuário autenticado, com verificação de dono — requer token."},
     ],
     lifespan=lifespan,

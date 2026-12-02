@@ -1,6 +1,6 @@
-# Customer Support Intent API — Projeto de Bloco (TP1 + TP2 + TP3)
+# Customer Support Intent API — Projeto de Bloco (TP1 + TP2 + TP3 + TP4)
 
-[![Testes](https://github.com/johnscottini/jonathan_pedro_vitor_daniel_tp3/actions/workflows/tests.yml/badge.svg)](https://github.com/johnscottini/jonathan_pedro_vitor_daniel_tp3/actions/workflows/tests.yml)
+[![Testes](https://github.com/johnscottini/jonathan_scottini_pedro_mendes_vitor_daniel_pb_tp4/actions/workflows/tests.yml/badge.svg)](https://github.com/johnscottini/jonathan_scottini_pedro_mendes_vitor_daniel_pb_tp4/actions/workflows/tests.yml)
 
 ## Objetivo do projeto
 
@@ -36,6 +36,16 @@ intenção e a API que vai servi-lo.
     documentação interativa completa em `/docs`.
 12. **Planejamento** do classificador e do teste adversarial ([`others/planejamento.md`](others/planejamento.md)).
 
+**TP4 — classificador, agente e teste adversarial**
+13. **Classificador de intenção** real (CountVectorizer + Regressão Logística com `GridSearchCV`),
+    treinado em [`fastapi/ml/treino.py`](fastapi/ml/treino.py) sobre o dataset Bitext e servido pelo
+    endpoint **`POST /classify`**. Formalização e avaliação (matriz de confusão, ROC-AUC, baseline)
+    na **seção 12** do notebook.
+14. **Agente de atendimento** (OpenAI Agents SDK + Groq) que usa o `/classify` como ferramenta
+    (`@function_tool`), em [`fastapi/agente/`](fastapi/agente/).
+15. **Teste de intrusão adversarial** contra a API de outra equipe (Burp Suite, Nmap, Kiterunner),
+    com laudo em **PDF** e evidências em [`pentest/`](pentest/).
+
 ## Estrutura de pastas
 
 ```
@@ -46,7 +56,8 @@ intenção e a API que vai servi-lo.
 ├── .github/workflows/
 │   └── tests.yml                # CI: roda a suíte a cada push
 ├── data/
-│   └── customer_support_tickets.csv   # dataset bruto (Kaggle)
+│   ├── customer_support_tickets.csv   # dataset bruto da EDA (Kaggle)
+│   └── bitext_customer_support.csv    # dataset do classificador de intenção (TP4)
 ├── docs/
 │   └── relatorio_eda.md         # relatório da EDA (TP2) + regressão e formalização (TP3)
 ├── eda/
@@ -60,10 +71,13 @@ intenção e a API que vai servi-lo.
 │   ├── requirements-dev.txt     # + ferramentas de teste
 │   ├── core/                    # configuração, engine/sessão SQLModel, handlers de erro,
 │   │                            # rate limiting e o classificador simulado (intencao.py)
-│   ├── routes/                  # endpoints: health, auth, predict, tickets, docs
+│   ├── routes/                  # endpoints: health, auth, predict, classify, tickets, docs
 │   ├── models/                  # schemas Pydantic e tabelas SQLModel
 │   ├── middleware/              # headers de segurança HTTP e CORS
-│   └── security/                # usuários (bcrypt) e JWT
+│   ├── security/                # usuários (bcrypt) e JWT
+│   ├── ml/                      # classificador treinado (TP4): treino.py, modelo e métricas
+│   └── agente/                  # agente OpenAI Agents SDK + Groq (TP4)
+├── pentest/                     # teste adversarial (TP4): laudo em PDF e evidências
 ├── tests/                       # testes automatizados (pytest + TestClient)
 ├── zap/
 │   ├── scan_passivo_zap_TP3.md  # análise dos findings Medium/High do TP3
@@ -214,7 +228,8 @@ clique em **Authorize**, informe usuário e senha e use *Try it out*.
 |---|---|---|---|---|
 | GET | `/health` | — | 200 | — |
 | POST | `/auth/token` | — (formulário) | 200 `Token` | 401, 422, 429 |
-| POST | `/predict` | Bearer | 200 `PredictResponse` (registra a predição) | 401, 422 |
+| POST | `/predict` | Bearer | 200 `PredictResponse` (intenção simulada; registra a predição) | 401, 422 |
+| POST | `/classify` | Bearer | 200 `ClassifyResponse` (modelo treinado — CountVectorizer) | 401, 422 |
 | GET | `/predictions` | Bearer | 200 `List[PredictionRead]` (só do usuário logado) | 401 |
 | GET | `/predictions/{id}` | Bearer | 200 `PredictionRead` | 401, 404, 422 |
 | POST | `/tickets` | Bearer | 201 `TicketRead` | 401, 422 |
@@ -261,9 +276,9 @@ que encaminha as requisições para a API local. A URL usada na entrega está em
 [`others/planejamento.md`](others/planejamento.md). Ela só funciona enquanto a
 API e o túnel estão rodando, e muda a cada execução.
 
-`POST /predict` ainda devolve uma intenção **simulada** por palavras-chave. O
-classificador planejado em [`others/planejamento.md`](others/planejamento.md)
-substitui essa lógica mantendo o mesmo contrato.
+`POST /predict` devolve uma intenção **simulada** por palavras-chave (mantido do TP3).
+No TP4, o **classificador treinado** (CountVectorizer + Regressão Logística) é servido pelo
+endpoint **`POST /classify`**, com o mesmo contrato de entrada.
 
 ## Notebook de EDA
 
@@ -280,6 +295,7 @@ jupyter notebook eda_tp3.ipynb
 | 9 | TP2 | Documentação do EDA e conclusões |
 | 10 | TP3 | Regressão linear: alvo `n_palavras_descricao`, R²/RMSE, Residual e Q-Q Plot |
 | 11 | TP3 | Formalização: X = texto, y = `Ticket Type`, distribuição das 5 classes |
+| 12 | TP4 | Classificador de intenção: dataset Bitext, pipeline CountVectorizer + Regressão Logística com `GridSearchCV`, matriz de confusão, ROC-AUC e baseline |
 
 O resumo dos resultados está em [`docs/relatorio_eda.md`](docs/relatorio_eda.md)
 (seções 7 e 8 para o TP3).
@@ -316,7 +332,7 @@ push e pull request:
 
 Se qualquer teste falhar, o pytest sai com código diferente de zero e o workflow
 termina com erro. Os resultados ficam na aba
-[Actions](https://github.com/johnscottini/jonathan_pedro_vitor_daniel_tp3/actions).
+[Actions](https://github.com/johnscottini/jonathan_scottini_pedro_mendes_vitor_daniel_pb_tp4/actions).
 
 ## Segurança — controles do OWASP Top 10
 
@@ -396,6 +412,22 @@ O que mudou em relação ao repositório do TP2:
   - a fixture `limiter_ligado` foi para o `conftest.py`.
   - Nenhum controle de segurança precisou de correção para os testes passarem.
 - **CI:** workflow do GitHub Actions.
+
+## Alterações no TP4
+
+O que foi acrescentado em relação ao TP3:
+
+- **Classificador de intenção** ([`fastapi/ml/`](fastapi/ml/)): `treino.py` treina um `Pipeline`
+  CountVectorizer + Regressão Logística com `GridSearchCV` sobre o dataset Bitext; o modelo
+  (`modelo_intent.joblib`) e as métricas (`metricas.json`) ficam versionados.
+- **Endpoint `POST /classify`**: serve o modelo treinado (resposta `ClassifyResponse`), separado do
+  `/predict` simulado herdado do TP3.
+- **Notebook**: nova **seção 12** com a formalização e a avaliação do classificador — antes num
+  notebook à parte, agora dobrado no `eda_tp3.ipynb`.
+- **Agente de atendimento** ([`fastapi/agente/`](fastapi/agente/)): agente do OpenAI Agents SDK
+  servido pela Groq, que usa o `/classify` como ferramenta; o README do agente traz a demo de 3 turnos.
+- **Teste de intrusão adversarial** ([`pentest/`](pentest/)): laudo em PDF com as evidências do
+  pentest contra a API de outra equipe (JWT, BOLA/IDOR, SQLi, fuzzing, recon com Nmap/Kiterunner).
 
 ## Segurança e DFD
 

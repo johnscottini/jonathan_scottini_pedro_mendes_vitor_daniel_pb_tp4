@@ -23,7 +23,7 @@ router = APIRouter(tags=["classify"])
     summary="Classifica a intenção de uma mensagem (modelo treinado)",
     description=(
         "Recebe o texto de uma mensagem de atendimento e devolve a intenção prevista "
-        "pelo classificador treinado (TF-IDF + Regressão Logística) com a probabilidade "
+        "pelo classificador treinado (CountVectorizer + Regressão Logística) com a probabilidade "
         "da classe.\n\n"
         "**Corpo:** `{\"text\": \"...\"}`, texto não vazio de até 4000 caracteres. "
         "Qualquer outro campo devolve 422.\n\n"
