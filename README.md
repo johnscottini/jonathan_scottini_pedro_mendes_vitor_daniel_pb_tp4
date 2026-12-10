@@ -1,4 +1,4 @@
-# Customer Support Intent API — Projeto de Bloco (TP1 + TP2 + TP3 + TP4)
+# Customer Support Intent API — Projeto de Bloco (TP1 + TP2 + TP3 + TP4 + TP5)
 
 [![Testes](https://github.com/johnscottini/jonathan_scottini_pedro_mendes_vitor_daniel_pb_tp4/actions/workflows/tests.yml/badge.svg)](https://github.com/johnscottini/jonathan_scottini_pedro_mendes_vitor_daniel_pb_tp4/actions/workflows/tests.yml)
 
@@ -438,3 +438,11 @@ gerado por [`others/dfd.py`](others/dfd.py):
 ```bash
 python others/dfd.py
 ```
+## Alterações no TP5
+
+O que foi acrescentado em relação ao TP4:
+
+- **Análise do relatório adversarial:** documentada a causa raiz da falha JWT encontrada pelo grupo atacante: `fastapi/core/config.py` usava uma chave padrão fixa quando `SECRET_KEY` não estava configurada. A correção proposta é exigir essa variável de ambiente e impedir a inicialização da API quando ela estiver ausente.
+- **Testes de segurança complementares:** SQLmap não detectou SQL injection, mas o resultado foi classificado como inconclusivo devido às respostas 422/404 e ao parâmetro não dinâmico. Os operadores NoSQL foram rejeitados com 422; `/graphql` retornou 404; os payloads XSS não foram refletidos; os campos extras de mass assignment foram rejeitados com 422; e o Arjun não encontrou parâmetros adicionais.
+- **Rate limiting:** 20 chamadas válidas a `POST /classify` retornaram HTTP 200, sem resposta 429 nessa amostra. Não foi identificado sinal de WAF nos testes registrados.
+- **Relatório e evidências:** relatório técnico em [`pentest/relatorio-final.md`](pentest/relatorio-final.md), com índice e evidências em [`pentest/evidencias/`](pentest/evidencias/).
