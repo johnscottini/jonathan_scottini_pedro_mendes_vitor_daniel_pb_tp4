@@ -465,7 +465,24 @@ python others/dfd.py
 
 O que foi acrescentado em relação ao TP4:
 
-- **Análise do relatório adversarial:** documentada a causa raiz da falha JWT encontrada pelo grupo atacante: `fastapi/core/config.py` usava uma chave padrão fixa quando `SECRET_KEY` não estava configurada. A correção proposta é exigir essa variável de ambiente e impedir a inicialização da API quando ela estiver ausente.
-- **Testes de segurança complementares:** SQLmap não detectou SQL injection, mas o resultado foi classificado como inconclusivo devido às respostas 422/404 e ao parâmetro não dinâmico. Os operadores NoSQL foram rejeitados com 422; `/graphql` retornou 404; os payloads XSS não foram refletidos; os campos extras de mass assignment foram rejeitados com 422; e o Arjun não encontrou parâmetros adicionais.
-- **Rate limiting:** 20 chamadas válidas a `POST /classify` retornaram HTTP 200, sem resposta 429 nessa amostra. Não foi identificado sinal de WAF nos testes registrados.
-- **Relatório e evidências:** relatório técnico em [`pentest/relatorio-final.md`](pentest/relatorio-final.md), com índice e evidências em [`pentest/evidencias/`](pentest/evidencias/).
+- **Agente** ([`fastapi/agente/agente.py`](fastapi/agente/agente.py)): nova ferramenta `buscar_predicao`
+  (`GET /predictions/{id}`, input tipado em Pydantic) além da `classificar_intencao` do TP4; conversa
+  de 4 turnos com memória persistida em disco via `SQLiteSession` (substitui o `to_input_list()` manual
+  do TP4); demonstração de `tool_use_behavior="stop_on_first_tool"` (o `final_output` passa a ser o
+  retorno bruto da ferramenta, sem uma segunda chamada ao modelo) e de `tool_choice` forçado
+  (`ModelSettings(tool_choice="classificar_intencao")` obriga a chamada mesmo sem necessidade). Detalhes,
+  saída real e uma limitação observada do modelo gratuito da Groq com `tool_choice` forçado em
+  [`fastapi/agente/README.md`](fastapi/agente/README.md).
+- **Pentest contra a API adversária** ([`pentest/relatorio-final.md`](pentest/relatorio-final.md)):
+  SQLmap (`--dbs --level=2 --risk=2`) contra `GET /predictions/{id}` do Docker da equipe alvo
+  (Anderson, Breno, Francisco) — inconclusivo (parâmetro tipado como `int`, maioria `422`); operadores
+  NoSQL (`$ne`, `$gt`, `$where`) rejeitados com `422`; `/graphql` não existe (`404`); payloads XSS sem
+  reflexão na resposta; mass assignment (`role`, `is_admin`, `price`, `discount`, `owner_id`) rejeitado
+  com `422 extra_forbidden`; Arjun não encontrou parâmetros ocultos em `/predict`; tentativas de evasão
+  (URL-encoding, variação de maiúsculas, fragmentação de payload) não encontraram WAF; 20 chamadas
+  válidas sem `429`. Evidências em [`pentest/evidencias/`](pentest/evidencias/).
+- **Análise do relatório recebido** (`pentest/relatorio-recebido_anderson_breno_francisco.pdf`, execução de
+  02/12/2026 da equipe Anderson, Breno e Francisco contra a nossa própria API): único achado confirmado foi
+  a chave JWT padrão fixa — causa raiz documentada em `fastapi/core/config.py:30`
+  (`SECRET_KEY = os.getenv("SECRET_KEY", "dev-only-secret-trocar-em-producao")`); a
+  correção proposta é remover o default e falhar a inicialização se a variável não estiver definida.
