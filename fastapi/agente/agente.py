@@ -23,6 +23,7 @@ A chave fica SEMPRE em variável de ambiente, nunca no código (mesma regra do
 
 from __future__ import annotations
 
+import asyncio
 import os
 
 import requests
@@ -100,27 +101,44 @@ def construir_agente() -> Agent:
     )
 
 
-def conversa_demo() -> None:
-    """Demonstra uma conversa de 3 turnos, mantendo o histórico entre eles."""
+async def conversa_demo() -> None:
+    """Demonstra uma conversa de 3 turnos, mantendo o histórico entre eles.
+
+    Usa `Runner.run` (assíncrono), como pedido no enunciado — `Runner.run_sync`
+    é só um wrapper síncrono de conveniência, que não serve quando o chamador
+    já está rodando dentro de um loop de eventos (como aqui).
+
+    As mensagens do usuário estão em inglês porque o classificador treinado
+    (`fastapi/ml/treino.py`) usa só o dataset Bitext, em inglês — em português a
+    ferramenta não tem termos reconhecíveis e cai sempre em `contact_human_agent`.
+    O agente, por sua vez, responde em português, conforme `INSTRUCTIONS`.
+    """
     _autenticar()
     agente = construir_agente()
 
     turnos = [
-        "Olá, preciso de ajuda com a minha conta.",
-        "Na verdade, quero cancelar o meu pedido.",
-        "E como faço para pedir o reembolso depois?",
+        "Hi, I need help with my account.",
+        "Actually, I want to cancel my order.",
+        "And how do I request a refund afterwards?",
     ]
 
     historico: list = []
     for i, mensagem in enumerate(turnos, start=1):
         historico = historico + [{"role": "user", "content": mensagem}]
-        resultado = Runner.run_sync(agente, historico)
+        resultado = await Runner.run(agente, historico)
+
         print(f"\n--- Turno {i} ---")
         print(f"Usuário: {mensagem}")
+        # Evidência de que a ferramenta foi de fato chamada neste turno (ou não).
+        for item in resultado.new_items:
+            if item.type == "tool_call_item":
+                print(f"  [tool_call] {item.tool_name} (call_id={item.call_id})")
+            elif item.type == "tool_call_output_item":
+                print(f"  [tool_output] {item.output}")
         print(f"Agente:  {resultado.final_output}")
         # Carrega todo o histórico (inclusive as chamadas de ferramenta) para o próximo turno.
         historico = resultado.to_input_list()
 
 
 if __name__ == "__main__":
-    conversa_demo()
+    asyncio.run(conversa_demo())

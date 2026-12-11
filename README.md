@@ -429,6 +429,29 @@ O que foi acrescentado em relação ao TP3:
 - **Teste de intrusão adversarial** ([`pentest/`](pentest/)): laudo em PDF com as evidências do
   pentest contra a API de outra equipe (JWT, BOLA/IDOR, SQLi, fuzzing, recon com Nmap/Kiterunner).
 
+### Correções pós-entrega (retorno da correção do TP4)
+
+- **Vazamento de dados no treino do classificador** ([`fastapi/ml/treino.py`](fastapi/ml/treino.py)):
+  a baseline (`DummyClassifier`) estava sendo ajustada com `X_test`/`y_test` em vez de
+  `X_train`/`y_train` — a baseline não pode "ver" o conjunto em que depois é avaliada.
+  Corrigido para `fit(X_train, y_train)`. Também foi identificado que o dataset Bitext bruto
+  (26.872 linhas) tem 2.237 duplicatas exatas de texto, o que fazia 624 das 5.375 mensagens de
+  teste (11,61%) serem idênticas a mensagens do treino — vazamento por duplicata. `carregar_dados()`
+  agora remove duplicatas exatas de `instruction` antes do `train_test_split` (26.872 → 24.635
+  linhas únicas); depois da correção, nenhum texto de teste aparece no treino. O notebook
+  (seção 12.1) recebeu a mesma dedup e uma nota explicando o achado.
+- **Agente** ([`fastapi/agente/agente.py`](fastapi/agente/agente.py)): troca de `Runner.run_sync`
+  por `Runner.run` (assíncrono, via `asyncio.run`), e cada turno agora imprime a chamada da
+  ferramenta (`[tool_call]`) e sua saída (`[tool_output]`) como evidência de que o `/classify` foi
+  de fato usado. As mensagens de demonstração passaram para o inglês, porque o classificador só
+  entende esse idioma (ver nota no [README do agente](fastapi/agente/README.md)) — em português,
+  as três frases caíam em `contact_human_agent` com confiança baixa, incompatível com o que a
+  demo deveria mostrar.
+- **Pentest** ([`pentest/`](pentest/)): pendente completar as evidências reais de JWT None Attack
+  via `jwt_tool`, tentativa de Algorithm Confusion, crack de segredo por wordlist, Gobuster e o
+  fuzzing de parâmetros via Burp Intruder no teste de IDOR — hoje alguns desses testes só têm
+  análise de código ou ficaram marcados como "a capturar"/"a rodar" em [`pentest/log_parcial.md`](pentest/log_parcial.md).
+
 ## Segurança e DFD
 
 O diagrama de fluxo de dados da API (entidades externas, processos, data stores,

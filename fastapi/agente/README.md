@@ -24,24 +24,53 @@ Variáveis de ambiente opcionais: `API_URL` (padrão `http://localhost:8000`),
 `GROQ_MODEL` (padrão `openai/gpt-oss-20b`), `AGENTE_USER` / `AGENTE_PASSWORD`
 (usuário de teste que o agente usa para autenticar no `/classify`).
 
+## Limitação de idioma do classificador
+
+O classificador servido por `/classify` foi treinado só com o dataset Bitext,
+em **inglês** (`fastapi/ml/treino.py`). Mensagens em português não têm termos
+reconhecidos pelo `CountVectorizer` e caem quase sempre em `contact_human_agent`,
+com confiança baixa (medido: ~0,14, perto do acaso de 1/27 classes) — por isso
+as mensagens do **usuário** na demo abaixo estão em inglês. A resposta do
+**agente**, por outro lado, continua em português, porque é isso que as
+`INSTRUCTIONS` do `Agent` pedem: o cliente escreve na língua que o classificador
+entende, o atendimento responde na língua configurada.
+
 ## Demonstração de conversa (3 turnos)
 
-Saída de `python fastapi/agente/agente.py` (modelo `openai/gpt-oss-20b` na Groq,
-agente autenticado como usuário de teste e classificação via `POST /classify`):
+Saída de `python fastapi/agente/agente.py` com `Runner.run` (assíncrono, via
+`asyncio.run`), modelo `openai/gpt-oss-20b` na Groq, agente autenticado como
+usuário de teste e classificação via `POST /classify`. Cada turno imprime a
+chamada da ferramenta (`[tool_call]`) e sua saída (`[tool_output]`) antes da
+resposta final do agente, como evidência de que o `/classify` foi de fato
+usado para decidir a resposta:
 
 ```
 --- Turno 1 ---
-Usuário: Olá, preciso de ajuda com a minha conta.
-Agente:  Entendi que sua intenção é entrar em contato com um agente humano. Se precisar de ajuda adicional, estou à disposição.
+Usuário: Hi, I need help with my account.
+  [tool_call] classificar_intencao (call_id=fc_cb34dd57-2082-4f62-9857-c2cfe1a3d12d)
+  [tool_output] intenção=switch_account (confiança=0.34)
+Agente:  Entendi, a sua intenção parece ser **alterar ou recuperar a senha da conta** (intenção "switch_account"). Em que posso ajudar especificamente?
 
 --- Turno 2 ---
-Usuário: Na verdade, quero cancelar o meu pedido.
-Agente:  Entendi que sua intenção é cancelar o seu pedido. Se precisar de mais alguma informação ou ajuda, estou à disposição.
+Usuário: Actually, I want to cancel my order.
+  [tool_call] classificar_intencao (call_id=fc_4864d020-d564-4b1b-a1e4-ad741ae0f27e)
+  [tool_output] intenção=cancel_order (confiança=0.99)
+Agente:  Entendi, a sua intenção é **cancelar um pedido** (intenção "cancel_order"). Como posso proceder com o cancelamento?
 
 --- Turno 3 ---
-Usuário: E como faço para pedir o reembolso depois?
-Agente:  Entendi que sua intenção é pedir o reembolso. Se precisar de orientação sobre o processo, basta me informar que estou aqui para ajudar.
+Usuário: And how do I request a refund afterwards?
+  [tool_call] classificar_intencao (call_id=fc_2143060c-2d0c-437e-a0fe-c1d84e81ce31)
+  [tool_output] intenção=get_refund (confiança=0.94)
+Agente:  Entendi, você deseja **solicitar um reembolso** (intenção "get_refund"). Como posso ajudá-lo com isso?
 ```
+
+Os três turnos mostram a ferramenta sendo chamada (`[tool_call]`) e seu retorno
+(`[tool_output]`) antes da resposta do agente, com intenções diferentes em cada
+turno — nenhuma caiu em `contact_human_agent` como acontecia com as frases em
+português. O turno 1 teve confiança mais baixa (0,34) porque "Hi, I need help
+with my account" é uma frase mais genérica no dataset de treino; os turnos 2 e
+3, com frases mais próximas das classes-alvo, tiveram confiança alta (0,99 e
+0,94).
 
 ## Observações
 
